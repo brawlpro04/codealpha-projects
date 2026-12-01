@@ -1,0 +1,12 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FLIP Logo">
+  <rect width="64" height="64" rx="16" fill="#191B18"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+  <!-- Back card plane -->
+  <rect x="20" y="13" width="28" height="36" rx="6" transform="rotate(8 20 13)" fill="#22251F" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <!-- Front card plane -->
+  <rect x="14" y="15" width="28" height="36" rx="6" fill="#10110F" stroke="#D6FF62" stroke-width="2"/>
+  <!-- Geometric flip fold & spark -->
+  <path d="M21 25H35" stroke="#F5F4EC" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M21 32H30" stroke="#9A9D91" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="34" cy="42" r="3" fill="#D6FF62"/>
+</svg>

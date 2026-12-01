@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FLIP — Next-generation active recall flashcard learning studio. Turn what you learn into what you remember." />
+  <title>FLIP — Next-Generation Flashcard Studio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/flashcards.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <!-- Subtle ambient editorial background -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--primary"></div>
+    <div class="ambient-glow ambient-glow--secondary"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-nav="home" aria-label="FLIP Home">
+        <img src="assets/logo.svg" alt="" class="brand-logo" width="36" height="36" />
+        <span class="brand-text">
+          <span class="brand-name">FLIP</span>
+          <span class="brand-tag">Recall Studio</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-pill is-active" data-nav="home">
+          <span class="nav-icon" data-icon="layout-dashboard"></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="study">
+          <span class="nav-icon" data-icon="layers"></span>
+          <span>Study</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="cards">
+          <span class="nav-icon" data-icon="square-stack"></span>
+          <span>Cards</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="decks">
+          <span class="nav-icon" data-icon="folder-kanban"></span>
+          <span>Decks</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="stats">
+          <span class="nav-icon" data-icon="bar-chart-3"></span>
+          <span>Stats</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-header-new-card">
+          <span class="btn-icon" data-icon="plus"></span>
+          <span>New Card</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-content">
+    <!-- ==================== VIEW: HOME / DASHBOARD ==================== -->
+    <section id="view-home" class="view is-active" aria-labelledby="home-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-pill">
+              <span class="eyebrow-dot"></span>
+              <span id="home-hero-badge">Active Recall Engine</span>
+            </div>
+            <h1 id="home-heading" class="hero-title">Make every minute count.</h1>
+            <p class="hero-subtitle">Turn what you learn into what you remember.</p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">
+                <span>Start Learning</span>
+                <span class="btn-icon" data-icon="arrow-right"></span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-hero-create-card">
+                <span class="btn-icon" data-icon="plus"></span>
+                <span>Create Flashcard</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tactile Interactive Hero Preview Card -->
+          <div class="hero-showcase">
+            <div class="hero-card-wrapper">
+              <div class="hero-preview-card" id="hero-preview-card" role="button" tabindex="0" aria-label="Flip sample preview card">
+                <div class="hero-preview-face hero-preview-face--front">
+                  <div class="preview-meta">
+                    <span class="badge badge-lime" id="preview-deck-name">Sample Preview</span>
+                    <span class="preview-hint">Tap to flip</span>
+                  </div>
+                  <p class="preview-label">QUESTION</p>
+                  <p class="preview-text" id="preview-question">Why does active recall outperform passive re-reading?</p>
+                  <div class="preview-footer">
+                    <span class="mono-tag">3D Flip Studio</span>
+                    <span class="btn-icon" data-icon="rotate-cw"></span>
+                  </div>
+                </div>
+                <div class="hero-preview-face hero-preview-face--back">
+                  <div class="preview-meta">
+                    <span class="badge badge-ivory">Answer</span>
+                    <span class="preview-hint">Tap to return</span>
+                  </div>
+                  <p class="preview-label">ANSWER</p>
+                  <p class="preview-text preview-text--answer" id="preview-answer">Retrieving information from memory strengthens neural pathways and exposes knowledge gaps immediately.</p>
+                  <div class="preview-footer">
+                    <span class="mono-tag">Retention Loop</span>
+                    <span class="btn-icon" data-icon="sparkles"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Metrics -->
+        <div class="metrics-grid" aria-label="Learning overview metrics">
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Flashcards</span>
+              <span class="metric-icon" data-icon="layers"></span>
+            </div>
+            <div class="metric-value" id="metric-total-cards">0</div>
+            <p class="metric-caption" id="metric-total-cards-sub">Ready for review</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Decks</span>
+              <span class="metric-icon" data-icon="folder-kanban"></span>
+            </div>
+            <div class="metric-value" id="metric-total-decks">0</div>
+            <p class="metric-caption" id="metric-total-decks-sub">Organized collections</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Cards Mastered</span>
+              <span class="metric-icon metric-icon--lime" data-icon="check-circle-2"></span>
+            </div>
+            <div class="metric-value" id="metric-mastered-cards">0</div>
+            <p class="metric-caption" id="metric-mastered-cards-sub">0 needing revision</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Study Progress</span>
+              <span class="metric-icon" data-icon="trending-up"></span>
+            </div>
+            <div class="metric-value" id="metric-study-progress">0%</div>
+            <div class="mini-progress-track" aria-hidden="true">
+              <div class="mini-progress-fill" id="metric-progress-bar" style="width: 0%"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Lower Dashboard Panels -->
+        <div class="dashboard-split">
+          <section class="panel" aria-labelledby="recent-decks-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="recent-decks-title" class="panel-title">Recently Studied Decks</h2>
+                <p class="panel-subtitle">Jump straight back into your active subjects</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-nav="decks">
+                <span>All Decks</span>
+                <span class="btn-icon" data-icon="chevron-right"></span>
+              </button>
+            </div>
+            <div id="home-recent-decks" class="recent-decks-list"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="study-activity-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="study-activity-title" class="panel-title">Study Activity</h2>
+                <p class="panel-subtitle" id="home-activity-subtitle">14-day review cadence</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-nav="stats">
+                <span>Full Stats</span>
+                <span class="btn-icon" data-icon="chevron-right"></span>
+              </button>
+            </div>
+            <div id="home-activity-panel" class="activity-panel"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STUDY MODE ==================== -->
+    <section id="view-study" class="view" aria-labelledby="study-heading" hidden>
+      <div class="container container--narrow">
+        <div class="section-header section-header--compact">
+          <div>
+            <p class="section-eyebrow">Focus Mode</p>
+            <h1 id="study-heading" class="section-title">Study Session</h1>
+          </div>
+
+          <div class="study-toolbar">
+            <div class="select-wrap">
+              <label for="study-deck-select" class="sr-only">Select deck to study</label>
+              <select id="study-deck-select" class="form-select">
+                <option value="all">All Decks</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-study-shuffle" title="Shuffle cards">
+              <span class="btn-icon" data-icon="shuffle"></span>
+              <span>Shuffle</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-study-restart" title="Restart study session">
+              <span class="btn-icon" data-icon="rotate-ccw"></span>
+              <span>Restart</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Study Progress Header -->
+        <div id="study-progress-wrapper" class="study-progress-card">
+          <div class="study-progress-meta">
+            <span class="study-counter" id="study-counter">Card 0 of 0</span>
+            <div class="study-session-pills">
+              <span class="session-pill session-pill--got" id="study-got-count">0 Got it</span>
+              <span class="session-pill session-pill--revise" id="study-revise-count">0 Revise</span>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="study-progress-track">
+            <div class="progress-fill" id="study-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Active 3D Flashcard Stage -->
+        <div id="study-stage" class="study-stage">
+          <div class="flashcard-scene" id="study-card-scene">
+            <div class="flashcard-3d" id="study-card" role="button" tabindex="0" aria-label="Flashcard. Press Space or click to reveal answer">
+              <!-- Front: Question -->
+              <div class="flashcard-face flashcard-face--front">
+                <div class="card-face-top">
+                  <span class="badge badge-deck" id="study-card-deck">Deck</span>
+                  <span class="status-pill" id="study-card-status">Unstudied</span>
+                </div>
+                <div class="card-face-body">
+                  <span class="card-side-label">QUESTION</span>
+                  <p class="card-face-text" id="study-question"></p>
+                </div>
+                <div class="card-face-bottom">
+                  <span class="card-hint">Click card or press <kbd>Space</kbd> to reveal answer</span>
+                  <span class="btn-icon" data-icon="rotate-cw"></span>
+                </div>
+              </div>
+
+              <!-- Back: Answer -->
+              <div class="flashcard-face flashcard-face--back">
+                <div class="card-face-top">
+                  <span class="badge badge-lime" id="study-card-deck-back">Deck</span>
+                  <span class="status-pill status-pill--answer">Answer Revealed</span>
+                </div>
+                <div class="card-face-body">
+                  <span class="card-side-label">ANSWER</span>
+                  <p class="card-face-text card-face-text--answer" id="study-answer"></p>
+                </div>
+                <div class="card-face-bottom">
+                  <span class="card-hint">Rate your recall below or press <kbd>Space</kbd> to flip back</span>
+                  <span class="btn-icon" data-icon="sparkles"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recall Rating Row (visible when card is flipped) -->
+          <div class="study-rating-bar" id="study-rating-actions" aria-hidden="true">
+            <button type="button" class="btn btn-revise btn-lg" id="btn-mark-revise">
+              <span class="btn-icon" data-icon="refresh-cw"></span>
+              <span>Need to revise</span>
+            </button>
+            <button type="button" class="btn btn-got-it btn-lg" id="btn-mark-got-it">
+              <span class="btn-icon" data-icon="check"></span>
+              <span>Got it</span>
+            </button>
+          </div>
+
+          <!-- Navigation Controls -->
+          <div class="study-controls">
+            <button type="button" class="btn btn-secondary" id="btn-study-prev">
+              <span class="btn-icon" data-icon="arrow-left"></span>
+              <span>Previous</span>
+            </button>
+
+            <button type="button" class="btn btn-primary" id="btn-study-flip">
+              <span class="btn-icon" data-icon="eye"></span>
+              <span id="btn-study-flip-label">Reveal Answer</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btn-study-next">
+              <span>Next</span>
+              <span class="btn-icon" data-icon="arrow-right"></span>
+            </button>
+          </div>
+
+          <div class="keyboard-legend" aria-label="Keyboard shortcuts">
+            <span><kbd>Space</kbd> Reveal</span>
+            <span><kbd>←</kbd> Previous</span>
+            <span><kbd>→</kbd> Next</span>
+          </div>
+        </div>
+
+        <!-- Session Complete View -->
+        <div id="study-complete-state" class="empty-card study-complete-card" hidden>
+          <div class="complete-badge">
+            <span class="btn-icon" data-icon="award"></span>
+          </div>
+          <h2 class="empty-title">Session Complete</h2>
+          <p class="empty-subtitle" id="study-complete-summary">You reviewed every card in this deck.</p>
+
+          <div class="complete-stats-row">
+            <div class="complete-stat">
+              <span class="complete-stat-value" id="complete-accuracy">0%</span>
+              <span class="complete-stat-label">Recall Rate</span>
+            </div>
+            <div class="complete-stat">
+              <span class="complete-stat-value text-lime" id="complete-got-it">0</span>
+              <span class="complete-stat-label">Got it</span>
+            </div>
+            <div class="complete-stat">
+              <span class="complete-stat-value text-amber" id="complete-revise">0</span>
+              <span class="complete-stat-label">Need to revise</span>
+            </div>
+          </div>
+
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="btn-complete-revise" hidden>
+              <span class="btn-icon" data-icon="refresh-cw"></span>
+              <span>Practice Revision Cards</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-complete-restart">
+              <span class="btn-icon" data-icon="rotate-ccw"></span>
+              <span>Study Again</span>
+            </button>
+            <button type="button" class="btn btn-ghost" data-nav="home">
+              <span>Back to Home</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Study State -->
+        <div id="study-empty-state" class="empty-card" hidden>
+          <div class="empty-icon" data-icon="inbox"></div>
+          <h2 class="empty-title" id="study-empty-title">No flashcards to study</h2>
+          <p class="empty-subtitle" id="study-empty-subtitle">Create a flashcard or choose another deck to start your session.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="btn-study-empty-add">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>Create Flashcard</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-study-empty-all" hidden>
+              <span>Switch to All Decks</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FLASHCARD MANAGEMENT ==================== -->
+    <section id="view-cards" class="view" aria-labelledby="cards-heading" hidden>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Library</p>
+            <h1 id="cards-heading" class="section-title">Flashcards</h1>
+            <p class="section-subtitle">Create, edit, search, and organize your learning material.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-cards-new">
+            <span class="btn-icon" data-icon="plus"></span>
+            <span>Create Flashcard</span>
+          </button>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="filter-bar">
+          <div class="search-field">
+            <span class="search-icon" data-icon="search"></span>
+            <label for="cards-search-input" class="sr-only">Search flashcards</label>
+            <input type="search" id="cards-search-input" class="form-input form-input--search" placeholder="Search questions, answers, or decks..." autocomplete="off" />
+            <button type="button" class="search-clear" id="btn-clear-search" aria-label="Clear search" hidden>
+              <span data-icon="x"></span>
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="select-wrap">
+              <label for="cards-deck-filter" class="sr-only">Filter by deck</label>
+              <select id="cards-deck-filter" class="form-select">
+                <option value="all">All Decks</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="cards-status-filter" class="sr-only">Filter by mastery status</label>
+              <select id="cards-status-filter" class="form-select">
+                <option value="all">All Statuses</option>
+                <option value="mastered">Mastered</option>
+                <option value="revise">Needs Revision</option>
+                <option value="unstudied">Unstudied</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <span id="cards-results-count" class="results-count">0 flashcards</span>
+        </div>
+
+        <div id="cards-grid" class="cards-grid"></div>
+
+        <div id="cards-empty-state" class="empty-card" hidden>
+          <div class="empty-icon" data-icon="layers"></div>
+          <h2 class="empty-title" id="cards-empty-title">No flashcards yet</h2>
+          <p class="empty-subtitle" id="cards-empty-subtitle">Add your first question and answer pair to begin building your deck.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="btn-cards-empty-action">
+              <span class="btn-icon" data-icon="plus"></span>
+              <span>Create Flashcard</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-cards-reset-filters" hidden>
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DECK MANAGEMENT ==================== -->
+    <section id="view-decks" class="view" aria-labelledby="decks-heading" hidden>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Collections</p>
+            <h1 id="decks-heading" class="section-title">Decks</h1>
+            <p class="section-subtitle">Group cards by subject, course, or exam topic.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-decks-new">
+            <span class="btn-icon" data-icon="folder-plus"></span>
+            <span>Create Deck</span>
+          </button>
+        </div>
+
+        <div id="decks-grid" class="decks-grid"></div>
+
+        <div id="decks-empty-state" class="empty-card" hidden>
+          <div class="empty-icon" data-icon="folder-kanban"></div>
+          <h2 class="empty-title">No decks created</h2>
+          <p class="empty-subtitle">Create a deck to organize your flashcards by subject or topic.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="btn-decks-empty-create">
+              <span class="btn-icon" data-icon="folder-plus"></span>
+              <span>Create First Deck</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PROGRESS & STATISTICS ==================== -->
+    <section id="view-stats" class="view" aria-labelledby="stats-heading" hidden>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Analytics</p>
+            <h1 id="stats-heading" class="section-title">Progress &amp; Statistics</h1>
+            <p class="section-subtitle">Live retention metrics calculated directly from your study sessions.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm text-muted" id="btn-reset-progress">
+            <span class="btn-icon" data-icon="rotate-ccw"></span>
+            <span>Reset Progress</span>
+          </button>
+        </div>
+
+        <div class="stats-kpi-grid">
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Total Cards Studied</span>
+              <span class="metric-icon" data-icon="book-open"></span>
+            </div>
+            <div class="metric-value" id="stat-cards-studied">0</div>
+            <p class="metric-caption" id="stat-cards-studied-sub">Total reviews logged</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Correct / Mastered</span>
+              <span class="metric-icon metric-icon--lime" data-icon="check-circle-2"></span>
+            </div>
+            <div class="metric-value" id="stat-mastered">0</div>
+            <p class="metric-caption" id="stat-mastered-sub">0% of library</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Needing Revision</span>
+              <span class="metric-icon metric-icon--amber" data-icon="refresh-cw"></span>
+            </div>
+            <div class="metric-value" id="stat-revise">0</div>
+            <p class="metric-caption">Flagged for extra practice</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Sessions Completed</span>
+              <span class="metric-icon" data-icon="award"></span>
+            </div>
+            <div class="metric-value" id="stat-sessions">0</div>
+            <p class="metric-caption">Finished study rounds</p>
+          </article>
+
+          <article class="metric-card metric-card--highlight">
+            <div class="metric-header">
+              <span class="metric-label">Overall Progress</span>
+              <span class="metric-icon metric-icon--lime" data-icon="sparkles"></span>
+            </div>
+            <div class="metric-value" id="stat-overall-progress">0%</div>
+            <div class="mini-progress-track" aria-hidden="true">
+              <div class="mini-progress-fill" id="stat-overall-bar" style="width: 0%"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-split">
+          <section class="panel" aria-labelledby="mastery-dist-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="mastery-dist-title" class="panel-title">Mastery Breakdown</h2>
+                <p class="panel-subtitle">Current retention status across all cards</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-stats-revise-weak" hidden>
+                <span class="btn-icon" data-icon="zap"></span>
+                <span>Revise Weak Cards</span>
+              </button>
+            </div>
+            <div id="stats-distribution"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="stats-activity-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="stats-activity-title" class="panel-title">14-Day Review Volume</h2>
+                <p class="panel-subtitle">Cards reviewed per day</p>
+              </div>
+            </div>
+            <div id="stats-activity-chart"></div>
+          </section>
+        </div>
+
+        <section class="panel panel--spaced" aria-labelledby="deck-perf-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="deck-perf-title" class="panel-title">Deck Mastery Breakdown</h2>
+              <p class="panel-subtitle">Completion and revision queue by deck</p>
+            </div>
+          </div>
+          <div id="stats-deck-breakdown"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-item is-active" data-nav="home">
+      <span class="nav-icon" data-icon="layout-dashboard"></span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-nav="study">
+      <span class="nav-icon" data-icon="layers"></span>
+      <span>Study</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-nav="cards">
+      <span class="nav-icon" data-icon="square-stack"></span>
+      <span>Cards</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-nav="decks">
+      <span class="nav-icon" data-icon="folder-kanban"></span>
+      <span>Decks</span>
+    </button>
+    <button type="button" class="mobile-nav-item" data-nav="stats">
+      <span class="nav-icon" data-icon="bar-chart-3"></span>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: CREATE / EDIT FLASHCARD ==================== -->
+  <div class="modal-backdrop" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-card-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow" id="modal-card-eyebrow">Flashcard Editor</p>
+          <h2 id="modal-card-title" class="modal-title">Create Flashcard</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-card" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <form id="form-card" novalidate>
+        <input type="hidden" id="card-id-input" />
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="card-deck-input" class="form-label">Deck</label>
+            <button type="button" class="text-link" id="btn-inline-new-deck">+ Quick New Deck</button>
+          </div>
+          <select id="card-deck-input" class="form-select" required></select>
+          <div class="inline-deck-box" id="inline-deck-box" hidden>
+            <input type="text" id="inline-deck-name" class="form-input" placeholder="New deck name (e.g. Algorithms)" maxlength="60" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-inline-deck-save">Add</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-inline-deck-cancel">Cancel</button>
+          </div>
+          <p class="form-error" id="error-card-deck" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="card-question-input" class="form-label">Question (Front)</label>
+            <span class="char-count" id="question-char-count">0 / 400</span>
+          </div>
+          <textarea id="card-question-input" class="form-textarea" rows="3" maxlength="400" placeholder="Write a clear, specific prompt..." required></textarea>
+          <p class="form-error" id="error-card-question" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="card-answer-input" class="form-label">Answer (Back)</label>
+            <span class="char-count" id="answer-char-count">0 / 600</span>
+          </div>
+          <textarea id="card-answer-input" class="form-textarea" rows="4" maxlength="600" placeholder="Enter the concise answer or explanation..." required></textarea>
+          <p class="form-error" id="error-card-answer" role="alert"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-card">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-card">Save Flashcard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE / RENAME DECK ==================== -->
+  <div class="modal-backdrop" id="modal-deck" role="dialog" aria-modal="true" aria-labelledby="modal-deck-title" hidden>
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Deck Collection</p>
+          <h2 id="modal-deck-title" class="modal-title">Create Deck</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-deck" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <form id="form-deck" novalidate>
+        <input type="hidden" id="deck-id-input" />
+
+        <div class="form-group">
+          <label for="deck-name-input" class="form-label">Deck Name</label>
+          <input type="text" id="deck-name-input" class="form-input" maxlength="60" placeholder="e.g. Distributed Systems" required />
+          <p class="form-error" id="error-deck-name" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="deck-desc-input" class="form-label">Description <span class="optional-tag">(optional)</span></label>
+          <input type="text" id="deck-desc-input" class="form-input" maxlength="120" placeholder="Short summary of what this deck covers" />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Accent Marker</span>
+          <div class="color-swatch-row" id="deck-color-picker" role="radiogroup" aria-label="Deck accent color">
+            <button type="button" class="color-swatch is-selected" data-color="#D6FF62" aria-label="Electric Lime" style="--swatch: #D6FF62"></button>
+            <button type="button" class="color-swatch" data-color="#7BE495" aria-label="Mint" style="--swatch: #7BE495"></button>
+            <button type="button" class="color-swatch" data-color="#68D8FF" aria-label="Cyan" style="--swatch: #68D8FF"></button>
+            <button type="button" class="color-swatch" data-color="#FFB35C" aria-label="Amber" style="--swatch: #FFB35C"></button>
+            <button type="button" class="color-swatch" data-color="#B69EFF" aria-label="Violet" style="--swatch: #B69EFF"></button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-deck">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-deck">Save Deck</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION DIALOG ==================== -->
+  <div class="modal-backdrop" id="modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message" hidden>
+    <div class="modal-dialog modal-dialog--xs">
+      <div class="modal-header">
+        <div class="confirm-title-wrap">
+          <span class="confirm-icon" data-icon="alert-triangle"></span>
+          <h2 id="confirm-title" class="modal-title">Confirm Action</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Close confirmation">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <p id="confirm-message" class="confirm-message">Are you sure you want to continue?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-proceed">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
